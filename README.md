@@ -106,3 +106,8 @@ I don't like drag-and-drop that much and I don't really use the other options fr
 - maybe add desktop shortcut?
   - [ ] Windows
   - [ ] Linux
+- 2026: backend has been updated, this will allow us to:
+  - [ ] have a list of executables (since we now have gzdoom, uzdoom, lzdoom, probably more)
+  - [ ] try to detect normal executables in the PATH (Windows will still require manually adding the path I think)
+  - [ ] switch from XML config files to JSON for better representation and a bit more flexibility
+    - note: XML is also very flexible but not in the way the `Properties` does it
