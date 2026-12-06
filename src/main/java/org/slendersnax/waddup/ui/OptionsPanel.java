@@ -286,23 +286,21 @@ public class OptionsPanel extends JPanel implements NavigationHandler {
         wineCheck.addChangeListener(new ChangeListener() {
             @Override
             public void stateChanged(ChangeEvent changeEvent) {
-                settings.setUsePortable(wineCheck.isSelected());
+                settings.setUseWine(wineCheck.isSelected());
             }
         });
-
 
         wineprefixCheck.addChangeListener(new ChangeListener() {
             @Override
             public void stateChanged(ChangeEvent changeEvent) {
-                settings.setUsePortable(wineprefixCheck.isSelected());
+                settings.setUseWinePrefix(wineprefixCheck.isSelected());
             }
         });
-
 
         gamemodeCheck.addChangeListener(new ChangeListener() {
             @Override
             public void stateChanged(ChangeEvent changeEvent) {
-                settings.setUsePortable(portableCheck.isSelected());
+                settings.setUseGamemode(gamemodeCheck.isSelected());
             }
         });
     }
