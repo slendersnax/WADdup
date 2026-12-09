@@ -52,7 +52,15 @@ public final class AppDirectories {
         return getConfigDirectory().resolve("settings.xml");
     }
 
+    public static Path getSettingsJsonFile() {
+        return getConfigDirectory().resolve("settings.json");
+    }
+
     public static Path getConfigsFile() {
         return getConfigDirectory().resolve("configs.xml");
+    }
+
+    public static Path getConfigsJsonFile() {
+        return getConfigDirectory().resolve("configs.json");
     }
 }

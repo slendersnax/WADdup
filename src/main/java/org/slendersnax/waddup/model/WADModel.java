@@ -1,7 +1,5 @@
 package org.slendersnax.waddup.model;
 
-import org.slendersnax.waddup.infrastructure.Platform;
-
 import java.io.File;
 
 public class WADModel {
@@ -16,9 +14,7 @@ public class WADModel {
     }
 
     public WADModel(String _sWadPath) {
-        String[] sepPath = _sWadPath.split(Platform.getFileSep());
-
-        sWadName = sepPath[sepPath.length - 1];
+        sWadName = new File(_sWadPath).getName();
         sWADPath = _sWadPath;
         sFileType = getFileType(sWadName);
     }

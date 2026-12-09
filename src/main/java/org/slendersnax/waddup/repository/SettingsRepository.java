@@ -1,30 +1,34 @@
 package org.slendersnax.waddup.repository;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
 import org.slendersnax.waddup.exception.RepositoryException;
-import org.slendersnax.waddup.model.Settings;
 import org.slendersnax.waddup.infrastructure.AppDirectories;
+import org.slendersnax.waddup.model.Settings;
+import org.slendersnax.waddup.repository.dto.SettingsData;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 
 public class SettingsRepository {
-    private final Path settingsFile;
+    private final Path settingsJsonFile;
+    private final Path legacySettingsFile;
+    private final Gson gson;
 
     public SettingsRepository() throws RepositoryException {
-        settingsFile = AppDirectories.getSettingsFile();
+        settingsJsonFile = AppDirectories.getSettingsJsonFile();
+        legacySettingsFile = AppDirectories.getSettingsFile();
+        gson = new GsonBuilder().setPrettyPrinting().create();
 
         try {
-            Files.createDirectories(
-                settingsFile.getParent()
-            );
-
-            if (Files.notExists(settingsFile)) {
-                Files.createFile(settingsFile);
-            }
+            Files.createDirectories(settingsJsonFile.getParent());
         }
         catch (IOException ex) {
             throw new RepositoryException("Failed to initialise the settings repository.");
@@ -32,11 +36,47 @@ public class SettingsRepository {
     }
 
     public Settings load() {
+        if (Files.exists(settingsJsonFile)) {
+            return loadJson();
+        }
+
+        Settings settings = Files.exists(legacySettingsFile)
+                ? loadLegacyXml()
+                : new Settings();
+        save(settings);
+        return settings;
+    }
+
+    public void save(Settings settings) {
+        SettingsData data = new SettingsData(settings);
+
+        try (Writer writer = Files.newBufferedWriter(settingsJsonFile, StandardCharsets.UTF_8)) {
+            gson.toJson(data, writer);
+        }
+        catch (IOException ex) {
+            throw new RuntimeException("Failed to save settings to JSON.", ex);
+        }
+    }
+
+    private Settings loadJson() {
+        try (Reader reader = Files.newBufferedReader(settingsJsonFile, StandardCharsets.UTF_8)) {
+            SettingsData data = gson.fromJson(reader, SettingsData.class);
+            if (data == null) {
+                throw new IllegalStateException("Settings JSON file is empty.");
+            }
+            return data.toSettings();
+        }
+        catch (IOException | JsonParseException ex) {
+            throw new RuntimeException("Failed to load settings from JSON.", ex);
+        }
+    }
+
+    private Settings loadLegacyXml() {
         Settings settings = new Settings();
         Properties settingsProps = new Properties();
 
-        try (InputStream in = Files.newInputStream(settingsFile)) {
-            settingsProps.loadFromXML(in);
+        try (InputStream input = Files.newInputStream(legacySettingsFile)) {
+            settingsProps.loadFromXML(input);
 
             settings.setWadDirectory(settingsProps.getProperty(Settings.WAD_DIRECTORY, settings.getWadDirectory()));
 
@@ -53,37 +93,12 @@ public class SettingsRepository {
             settings.setWindowsExecutable(settingsProps.getProperty(Settings.WIN_EXE, settings.getWindowsExecutable()));
             settings.setWineExecutable(settingsProps.getProperty(Settings.NIX_WIN_EXE, settings.getWineExecutable()));
             settings.setWinePrefix(settingsProps.getProperty(Settings.WINE_PREFIX, settings.getWinePrefix()));
-        } catch (IOException ex) {
-            throw new RuntimeException(ex);
+        }
+        catch (IOException ex) {
+            throw new RuntimeException("Failed to migrate legacy settings XML.", ex);
         }
 
         return settings;
-    }
-
-    public void save(Settings settings) {
-        Properties settingsProps = new Properties();
-
-        try (OutputStream out = Files.newOutputStream(settingsFile)) {
-            settingsProps.setProperty(Settings.WAD_DIRECTORY, settings.getWadDirectory());
-
-            settingsProps.setProperty(Settings.PREF_WIDTH, Integer.toString(settings.getPreferredWidth()));
-            settingsProps.setProperty(Settings.PREF_HEIGHT, Integer.toString(settings.getPreferredHeight()));
-            settingsProps.setProperty(Settings.FONT_SIZE, Integer.toString(settings.getFontSize()));
-
-            settingsProps.setProperty(Settings.NIX_USE_PORTABLE, Boolean.toString(settings.isUsePortable()).toLowerCase());
-            settingsProps.setProperty(Settings.NIX_USE_WINE, Boolean.toString(settings.isUseWine()).toLowerCase());
-            settingsProps.setProperty(Settings.NIX_USE_WINE_PREFIX, Boolean.toString(settings.isUseWinePrefix()).toLowerCase());
-            settingsProps.setProperty(Settings.NIX_USE_GAMEMODE, Boolean.toString(settings.isUseGamemode()).toLowerCase());
-
-            settingsProps.setProperty(Settings.NIX_PORTABLE_EXE, settings.getPortableExecutable());
-            settingsProps.setProperty(Settings.WIN_EXE, settings.getWindowsExecutable());
-            settingsProps.setProperty(Settings.NIX_WIN_EXE, settings.getWineExecutable());
-            settingsProps.setProperty(Settings.WINE_PREFIX, settings.getWinePrefix());
-
-            settingsProps.storeToXML(out, null);
-        } catch (IOException ex) {
-            throw new RuntimeException(ex);
-        }
     }
 
     private Integer intProperty(Properties props, String key, Integer defaultValue) {
@@ -99,7 +114,6 @@ public class SettingsRepository {
 
     private Boolean booleanProperty(Properties props, String key, Boolean defaultValue) {
         String value = props.getProperty(key, defaultValue.toString().toLowerCase());
-
         return Boolean.parseBoolean(value);
     }
 }
