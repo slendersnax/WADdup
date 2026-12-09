@@ -77,37 +77,50 @@ I don't like drag-and-drop that much and I don't really use the other options fr
 
 ### todo
 
-- [x] test on other platforms
-	- [x] Windows
-	- ~~general Linux build?~~
-		- it's made in Java so barring any exceptions where the basic home folder structure is different, this is fine
-- [x] create, save, load configs
-	- [x] configs are now created in the same place on Linux
-	- [x] test this on Windows
-- [x] options to set GZDoom executable
-- [x] create file filter to only show `wad`, `pk3` (also `zip` I guess), and `deh` files 
-- [ ] make it prettier
-- [ ] add tests
-- [x] add build and install script
 - add drag-and-drop
   - [x] PWADs
-  - [ ] IWAD?
-    - [ ] maybe add another setting? Default IWAD directory? And then it's a dropdown list of IWADs?
+  - ~~[ ] IWAD?~~
+    - see settings below
 - [ ] setup wizard
-	- [ ] Windows: select exe path
-	- [ ] general: select WAD folder path
-- [ ] make explorer a bit more convenient to use
-	- [ ] copy paste directory paths directly
-    - [ ] review the element labels, some sound a bit weird and unintuitive considering what they're for
-- settings:
-  - [ ] add "Other" category for BSD, Mac, whatever
-  - [ ] _check_ (hehe) if you can make some checkboxes mutually exclusive
-  - [ ] global: option to add custom command line options
-- maybe add desktop shortcut?
-  - [ ] Windows
-  - [ ] Linux
+  - [ ] Windows: select exe path
+  - [ ] general: select WAD folder path
+- [ ] make explorer a bit more convenient to use (if possible)
+  - [ ] copy and paste directory paths directly into navigation bar
+  - ~~[ ] review the element labels, some sound a bit weird and unintuitive considering what they're for~~
+    - noted, but upon review they look fine
+- [ ] UI overhaul
+- [ ] tests
+- ~~maybe add desktop shortcut?~~ 
+  - no, reconsider later maybe
 - 2026: backend has been updated, this will allow us to:
   - [ ] have a list of executables (since we now have gzdoom, uzdoom, lzdoom, probably more)
   - [ ] try to detect normal executables in the PATH (Windows will still require manually adding the path I think)
   - [ ] switch from XML config files to JSON for better representation and a bit more flexibility
     - note: XML is also very flexible but not in the way the `Properties` does it
+  - [ ] unify launching process
+
+- settings:
+  - ~~[ ] add "Other" category for BSD, Mac, whatever~~
+    - no need, settings will be mostly unified
+  - [ ] _check_ (hehe) if you can make some checkboxes mutually exclusive
+    - applicable to Linux settings - use Wine, use Portable, use Native etc.
+    - make executable also part of config?
+  - [ ] option to add custom command line options
+    - these are connected to configs
+  - [ ] Default IWAD directory -> IWAD can be a dropdown; make this a checkbox (to use) + text settings pair
+    - if no default IWAD directory is selected then it's a file explorer, which is fine
+  - checkbox changes take effect immediately in the session, "Save" saves the settings to disk
+    - [ ] update behaviour so launcher takes settings from disk, Settings / Options panel reloads saved values from Disk instead of from settings object 
+
+### done
+
+- [x] test on other platforms
+  - [x] Windows
+  - ~~general Linux build?~~
+    - it's made in Java so barring any exceptions where the basic home folder structure is different, this is fine
+- [x] create, save, load configs
+  - [x] configs are now created in the same place on Linux
+  - [x] test this on Windows
+- [x] options to set GZDoom executable
+- [x] create file filter to only show `wad`, `pk3` (also `zip` I guess), and `deh` files
+- [x] add build and install script
